@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useCookies } from "react-cookie";
 import { FaCalendarDay, FaEnvelopeCircleCheck, FaMagnifyingGlass, FaUser } from "react-icons/fa6";
+import { EditableCalEvent } from "../../types/event";
 import { CookieData, UserData } from "../../types/user-data";
 import { USER_COOKIE_NAME } from "../../utils/constants";
 import { addDaysToDate, getMonday } from "../../utils/dates";
 import { scrollToElement } from "../../utils/viewport";
 import Container from "../page/container";
 import Stepper from "../stepper";
-import CheckDates from "./steps/check-dates";
+import CheckEvents from "./steps/check-events";
 import DateForm from "./steps/date-form";
 import ResultView from "./steps/result-view";
 import FormUserData from "./steps/user-form";
@@ -21,12 +22,18 @@ const TimeSheetGenerator = () => {
   const [targetDate, setTargetDate] = useState<Date>(getMonday(fiveDaysAgo));
   const [kaPlanIcs, setKaPlanIcs] = useState<string>();
 
-  const [eventList, setEventList] = useState<Event[]>();
-  const updateDate = (changedEntry: Event) => {
-    // TODO(Niklas): Wie neuen Termin hinzufügen?
-    setEventList((date) =>
-      eventList?.map((date) => (date.uid === changedEntry.uid ? changedEntry : date)),
-    );
+  const [eventList, setEventList] = useState<EditableCalEvent[]>([]);
+  const updateEvent = (e: EditableCalEvent) => {
+    e.edited = true;
+    setEventList(eventList.map((event) => (event.uid === e.uid ? e : event)));
+  };
+  const deleteEvent = (e: EditableCalEvent) => {
+    e.deleted = true;
+    updateEvent(e);
+  };
+  const addEvent = (e: EditableCalEvent) => {
+    e.custom = true;
+    setEventList([...eventList, e]);
   };
 
   enum Steps {
@@ -93,7 +100,7 @@ const TimeSheetGenerator = () => {
             setTargetDate={setTargetDate}
             kaPlanIcs={kaPlanIcs}
             setKaPlanIcs={setKaPlanIcs}
-            setDateList={setEventList}
+            setEventList={setEventList}
             prevStep={() => {
               setStep(Steps.USER_FORM);
             }}
@@ -104,10 +111,12 @@ const TimeSheetGenerator = () => {
         )}
 
         {step == Steps.CHECK_DATES && (
-          <CheckDates
+          <CheckEvents
             targetDate={targetDate}
-            dateList={eventList!}
-            updateDate={updateDate}
+            eventList={eventList!}
+            updateEvent={updateEvent}
+            deleteEvent={deleteEvent}
+            addEvent={addEvent}
             prevStep={() => {
               setStep(Steps.DATE_FORM);
             }}
@@ -121,7 +130,7 @@ const TimeSheetGenerator = () => {
           <ResultView
             userData={userData!}
             targetDate={targetDate!}
-            dateList={eventList!}
+            eventList={eventList!}
             prevStep={() => {
               setStep(Steps.CHECK_DATES);
             }}

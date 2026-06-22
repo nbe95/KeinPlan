@@ -6,6 +6,8 @@ import { useCookies } from "react-cookie";
 import { FaCircleInfo, FaCircleMinus, FaCirclePlus } from "react-icons/fa6";
 import { Id, toast } from "react-toastify";
 import strftime from "strftime";
+import { CalEvent, EditableCalEvent, makeEditable } from "../../../types/event";
+import { UserData } from "../../../types/user-data";
 import { b64_encode } from "../../../utils/base64";
 import {
   API_ENDPOINT_KAPLAN,
@@ -17,7 +19,7 @@ import {
 } from "../../../utils/constants";
 import { addDaysToDate, getIsoWeekAndYear, getMonday, parseDateStr } from "../../../utils/dates";
 import { useKeyboardShortcut } from "../../../utils/keyboard-shortcut";
-import { catchQueryError, retryUnlessClientError } from "../../../utils/network";
+import { retryUnlessClientError } from "../../../utils/network";
 import { IconButtonNext, IconButtonPrev } from "../../icon-button";
 import { CondLink } from "../../link";
 
@@ -32,23 +34,24 @@ type DateFormProps = {
   setTargetDate: (date: Date) => void;
   kaPlanIcs?: string;
   setKaPlanIcs: (ics: string) => void;
-  setDateList: (data: Event[]) => void;
+  setEventList: (data: EditableCalEvent[]) => void;
   prevStep: () => void;
   nextStep: () => void;
 };
 
 const DateForm = (props: DateFormProps) => {
   // Date related stuff
+  const { targetDate, setTargetDate } = props;
   const getCalWeekLabel = useCallback(
-    (): string => `KW ${getIsoWeekAndYear(props.targetDate)}`,
-    [props.targetDate],
+    (): string => `KW ${getIsoWeekAndYear(targetDate)}`,
+    [targetDate],
   );
   const prevWeek = useCallback(() => {
-    props.setTargetDate(addDaysToDate(getMonday(props.targetDate), -7));
-  }, [props.setTargetDate, props.targetDate]);
+    setTargetDate(addDaysToDate(getMonday(targetDate), -7));
+  }, [setTargetDate, targetDate]);
   const nextWeek = useCallback(() => {
-    props.setTargetDate(addDaysToDate(getMonday(props.targetDate), 7));
-  }, [props.setTargetDate, props.targetDate]);
+    setTargetDate(addDaysToDate(getMonday(targetDate), 7));
+  }, [setTargetDate, targetDate]);
   const getDateStr = (date: Date): string => strftime("%Y-%m-%d", date);
 
   // Keyboard navigation for calendar weeks
@@ -73,11 +76,11 @@ const DateForm = (props: DateFormProps) => {
           },
         })
         .then((response) => response.data)
-        .catch((error) => catchQueryError(error));
+        .catch((e) => console.error(e));
     },
     retry: (count, error) => retryUnlessClientError(error, count, 5),
-    select: (data: any): Event[] =>
-      data.dates?.map((date: any): Event => {
+    select: (data: any): CalEvent[] =>
+      data.dates?.map((date: any): CalEvent => {
         return {
           uid: date.uid ?? "",
           title: date.title ?? "",
@@ -106,14 +109,13 @@ const DateForm = (props: DateFormProps) => {
       return;
     }
 
-    props.setKaPlanIcs(event.target.kaplan_ics.value);
-    setKaPlanQuery({ icsString: event.target.kaplan_ics.value, targetDate: props.targetDate });
+    setKaPlanQuery({ icsString: props.kaPlanIcs ?? "", targetDate: props.targetDate });
 
     // Update existing cookie
     if (cookies[USER_COOKIE_NAME]) {
       setCookie(USER_COOKIE_NAME, {
         ...cookies[USER_COOKIE_NAME],
-        kaPlanIcs: event.target.kaplan_ics.value,
+        kaPlanIcs: props.kaPlanIcs,
       });
     }
   };
@@ -131,6 +133,9 @@ const DateForm = (props: DateFormProps) => {
 
   useEffect(() => {
     if (isError) {
+      // Resets the trigger for the KaPlan query in reaction to react-query's (external) error
+      // state, not a local prop mirror, so this is not the set-state-in-effect anti-pattern.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setKaPlanQuery(undefined);
       toast.dismiss(kaPlanToast.current);
       kaPlanToast.current = toast.error(
@@ -155,7 +160,7 @@ const DateForm = (props: DateFormProps) => {
   useEffect(() => {
     if (isSuccess) {
       toast.dismiss(kaPlanToast.current);
-      props.setDateList(data);
+      props.setEventList(data.map((e) => makeEditable(e)));
       props.nextStep();
     }
   }, [isSuccess]);
@@ -232,7 +237,8 @@ const DateForm = (props: DateFormProps) => {
                 type="url"
                 name="kaplan_ics"
                 placeholder="https://…"
-                defaultValue={props.kaPlanIcs}
+                value={props.kaPlanIcs ?? ""}
+                onChange={(event) => props.setKaPlanIcs((event.target as HTMLInputElement).value)}
                 maxLength={2048}
                 disabled={isFetching}
                 required

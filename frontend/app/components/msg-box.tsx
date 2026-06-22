@@ -1,6 +1,5 @@
 import { PropsWithChildren } from "react";
 import { Alert, Stack } from "react-bootstrap";
-import { IconType } from "react-icons";
 import { FaCircleExclamation, FaCircleInfo, FaTriangleExclamation } from "react-icons/fa6";
 import { match } from "ts-pattern";
 
@@ -18,16 +17,16 @@ const MsgBox = (props: PropsWithChildren<MsgBoxProps>) => {
     .with("info", () => "info")
     .exhaustive();
 
-  const Icon: IconType = match(props.type)
-    .with("error", () => FaTriangleExclamation)
-    .with("warning", () => FaCircleExclamation)
-    .with("info", () => FaCircleInfo)
+  const icon = match(props.type)
+    .with("error", () => <FaTriangleExclamation size="2.5em" />)
+    .with("warning", () => <FaCircleExclamation size="2.5em" />)
+    .with("info", () => <FaCircleInfo size="2.5em" />)
     .exhaustive();
 
   return (
     <Alert variant={bsVariant} className="my-2">
       <Stack direction="horizontal" gap={3}>
-        <Icon size="2.5em" />
+        {icon}
         <div>
           {props.children}
           {props.trace && (

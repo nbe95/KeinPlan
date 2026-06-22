@@ -2,10 +2,10 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Col, Form, InputGroup, Row } from "react-bootstrap";
 import { useCookies } from "react-cookie";
 import { Id, toast } from "react-toastify";
+import { UserData } from "../../../types/user-data";
 import { USER_COOKIE_NAME } from "../../../utils/constants";
 import { scrollToElement } from "../../../utils/viewport";
 import { IconButtonNext } from "../../icon-button";
-import { UserData } from "../generator";
 
 type UserFormProps = {
   userData?: UserData;
@@ -27,9 +27,9 @@ const UserForm = (props: UserFormProps) => {
     }
 
     const userData: UserData = {
-      firstName: event.target.first_name.value,
-      lastName: event.target.last_name.value,
-      employer: event.target.employer.value,
+      firstName: form.first_name.value,
+      lastName: form.last_name.value,
+      employer: form.employer.value,
     };
     props.setUserData(userData);
 
@@ -51,7 +51,12 @@ const UserForm = (props: UserFormProps) => {
   // Cookies
   const cookieToast = useRef<Id | undefined>(undefined);
   const [cookies, setCookie, removeCookie] = useCookies([USER_COOKIE_NAME]);
-  const [enableCookie, setEnableCookie] = useState<boolean>(cookies[USER_COOKIE_NAME]);
+  const [enableCookie, setEnableCookie] = useState(false);
+
+  // Reflect an existing cookie upon first render (client-only, avoids SSR/client mismatch)
+  useEffect(() => {
+    setEnableCookie(!!cookies[USER_COOKIE_NAME]);
+  }, []);
   const setResetCookie = (enable: boolean) => {
     setEnableCookie(enable);
     if (enable) {

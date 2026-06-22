@@ -2,37 +2,20 @@ import { useState } from "react";
 import { Badge, Button, Card, OverlayTrigger, Tooltip } from "react-bootstrap";
 import { FaClock, FaLocationDot, FaPen, FaTrash, FaUser } from "react-icons/fa6";
 import strftime from "strftime";
-import { isSameDay } from "../../utils/dates";
-import DateEditorModal from "./date-editor-modal";
-import { Event } from "./generator";
+import { EditableCalEvent } from "../../types/event";
+import EventEditor from "./event-editor";
 
-interface DateCardProps {
-  date: Event;
-  onUpdate: (updatedDate: Event) => void;
+interface EventCardProps {
+  event: EditableCalEvent;
+  onUpdate: (e: EditableCalEvent) => void;
+  onDelete: (e: EditableCalEvent) => void;
 }
 
-const DateCard = (props: DateCardProps) => {
+const EventCard = (props: EventCardProps) => {
   const strftimeGer = strftime.localizeByIdentifier("de_DE");
 
   const [isHovered, setIsHovered] = useState(false);
-
-  const [currentDate, setCurrentDate] = useState<Event>(props.date);
-  const [originalDate, setOriginalDate] = useState<Event>(props.date);
-  const [showEditModal, setShowEditModal] = useState<boolean>(false);
-
-  const saveEditedEvent = (editedDate: Event) => {
-    setCurrentDate(editedDate);
-    props.onUpdate(editedDate);
-  };
-
-  const isModified =
-    true ||
-    currentDate.title !== originalDate.title ||
-    !isSameDay(currentDate.start_date, originalDate.start_date);
-  currentDate.start_date.getTime() !== originalDate.start_date.getTime() ||
-    currentDate.end_date.getTime() !== originalDate.end_date.getTime() ||
-    currentDate.role !== originalDate.role ||
-    currentDate.location !== originalDate.location;
+  const [showEditModal, setShowEditModal] = useState(false);
 
   return (
     <>
@@ -40,7 +23,7 @@ const DateCard = (props: DateCardProps) => {
         delay={{ show: 500, hide: 0 }}
         overlay={
           <Tooltip>
-            {strftimeGer("%d.%m.%Y", currentDate.start_date)} &ndash; {currentDate.title}
+            {strftimeGer("%d.%m.%Y", props.event.start_date)} &ndash; {props.event.title}
           </Tooltip>
         }
       >
@@ -48,67 +31,81 @@ const DateCard = (props: DateCardProps) => {
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           className="d-flex flex-row my-2 shadow-sm"
-          data-uid={currentDate.uid}
+          data-uid={props.event.uid}
         >
-          {currentDate.start_date && (
+          {props.event.start_date && (
             <div className="bg-light rounded-start border-end">
               <div className="text-center m-3">
                 <Badge bg="danger" className="rounded my-0" style={{ textTransform: "uppercase" }}>
-                  {strftimeGer("%a", currentDate.start_date)}
+                  {strftimeGer("%a", props.event.start_date)}
                 </Badge>
                 <p className="text-primary display-6 my-0" style={{ width: "3rem" }}>
-                  {strftimeGer("%d", currentDate.start_date)}
+                  {strftimeGer("%d", props.event.start_date)}
                 </p>
                 <Badge text="muted" bg="none" className="rounded-0 border-top border-grey my-0">
-                  {strftimeGer("%b", currentDate.start_date)}
+                  {strftimeGer("%b", props.event.start_date)}
                 </Badge>
               </div>
             </div>
           )}
           <div className="m-3 text-truncate flex-grow-1">
             <div className="d-flex flex-row mt-0 mb-1">
-              <div className="h5 fw-bold text-truncate flex-grow-1">{currentDate.title}</div>
+              <div className="h5 fw-bold text-truncate flex-grow-1">{props.event.title}</div>
               <div>
-                {isModified && (
+                {props.event.custom ? (
                   <Badge
-                    bg="danger"
+                    bg="secondary"
+                    text="light"
+                    className="fw-normal rounded-pill m-0 px-2 py-1 small"
+                  >
+                    hinzugefügt
+                  </Badge>
+                ) : props.event.edited ? (
+                  <Badge
+                    bg="secondary"
                     text="light"
                     className="fw-normal rounded-pill m-0 px-2 py-1 small"
                   >
                     bearbeitet
                   </Badge>
+                ) : (
+                  <></>
                 )}
               </div>
             </div>
             <div className="d-flex flex-row">
               <div className="flex-grow-1">
-                <div className="d-flex flex-row">
-                  {currentDate.start_date && currentDate.end_date && (
+                <div className="d-flex flex-row align-items-center">
+                  {props.event.start_date && props.event.end_date && (
                     <>
                       <div style={{ width: "1.5rem" }}>
                         <FaClock className="text-secondary me-2" />
                       </div>
                       <span>
-                        {strftimeGer("%H:%M", currentDate.start_date)} &ndash;{" "}
-                        {strftimeGer("%H:%M", currentDate.end_date)}
+                        {strftimeGer("%H:%M", props.event.start_date)} &ndash;{" "}
+                        {strftimeGer("%H:%M", props.event.end_date)}
                       </span>
+                      {/* Icon for +24h */}
+                      {props.event.start_date >= props.event.end_date && (
+                        <small className="text-muted">&nbsp;(+1)</small>
+                      )}
                     </>
                   )}
                 </div>
-                {currentDate.role && (
-                  <div className="d-flex flex-row">
+                {props.event.role && (
+                  <div className="d-flex flex-row align-items-center">
                     <div style={{ width: "1.5rem" }}>
                       <FaUser className="text-secondary" />
                     </div>
-                    <span>{currentDate.role}</span>
+                    <span>{props.event.role}</span>
                   </div>
                 )}
-                {currentDate.location && (
-                  <div className="d-flex flex-row small">
+                {props.event.location && (
+                  <div className="d-flex flex-row align-items-center small">
                     <div style={{ width: "1.5rem" }}>
                       <FaLocationDot className="text-secondary" />
                     </div>
-                    <span className="text-secondary">{currentDate.location}</span>
+                    <span className="text-secondary">{props.event.location}</span>
                   </div>
                 )}
               </div>
@@ -126,7 +123,7 @@ const DateCard = (props: DateCardProps) => {
                 <Button
                   variant="light"
                   size="sm"
-                  onClick={() => setShowEditModal(true)}
+                  onClick={() => props.onDelete(props.event)}
                   className="text-secondary rounded-circle m-0"
                 >
                   <FaTrash />
@@ -137,15 +134,15 @@ const DateCard = (props: DateCardProps) => {
         </Card>
       </OverlayTrigger>
 
-      <DateEditorModal
+      <EventEditor
+        key={props.event.uid}
         show={showEditModal}
-        event={currentDate}
-        originalEvent={originalDate}
-        onSave={saveEditedEvent}
+        event={props.event}
+        onSave={props.onUpdate}
         onClose={() => setShowEditModal(false)}
       />
     </>
   );
 };
 
-export default DateCard;
+export default EventCard;

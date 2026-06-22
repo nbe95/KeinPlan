@@ -2,7 +2,6 @@ import { FormEvent, useState } from "react";
 import { Col, Form, Modal, Row } from "react-bootstrap";
 
 import {
-  FaArrowRotateRight,
   FaCalendarDays,
   FaClock,
   FaFloppyDisk,
@@ -12,22 +11,21 @@ import {
   FaX,
 } from "react-icons/fa6";
 
+import { EditableCalEvent } from "../../types/event";
 import { formatDateForInput, formatTimeForInput } from "../../utils/dates";
 import { IconButton } from "../icon-button";
-import { Event } from "./generator";
 
-interface DateEditorModalProps {
+interface EventEditorProps {
   show: boolean;
-  event: Event;
-  originalEvent: Event;
-  onSave: (editedEvent: Event) => void;
+  event: EditableCalEvent;
+  onSave: (e: EditableCalEvent) => void;
   onClose: () => void;
 }
 
-const DateEditorModal = (props: DateEditorModalProps) => {
-  const [editedEvent, setEditedEvent] = useState<Event>(props.event);
-
-  // TODO(Niklas): Zurücksetzen-Logik -> Komponenten-Hierarchie?
+const EventEditor = (props: EventEditorProps) => {
+  // Local working copy of the event being edited. Callers pass `key={event.uid}` so this
+  // component remounts (and calEvent re-initializes) whenever a different event is opened.
+  const [calEvent, setCalEvent] = useState<EditableCalEvent>(props.event);
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -39,22 +37,29 @@ const DateEditorModal = (props: DateEditorModalProps) => {
       return;
     }
 
-    props.onSave(editedEvent);
+    const edited: EditableCalEvent = {
+      ...calEvent,
+      title: form.event_title.value,
+      start_date: new Date(`${form.event_date.value}T${form.start_time.value}`),
+      end_date: new Date(`${form.event_date.value}T${form.end_time.value}`),
+      role: form.event_role.value ?? "",
+      location: form.event_location.value ?? "",
+      edited: true,
+    };
+
+    if (hasChanges(edited)) {
+      setCalEvent(edited);
+      props.onSave(edited);
+    }
     props.onClose();
   };
 
-  const onReset = () => {
-    setEditedEvent(props.originalEvent);
-  };
-
-  const hasChanges = (): boolean => {
-    if (editedEvent.title !== props.originalEvent.title) return true;
-    if (editedEvent.role !== props.originalEvent.role) return true;
-    if (editedEvent.location !== props.originalEvent.location) return true;
-
-    if (editedEvent.start_date.getTime() !== props.originalEvent.start_date.getTime()) return true;
-    if (editedEvent.end_date.getTime() !== props.originalEvent.end_date.getTime()) return true;
-
+  const hasChanges = (edited: EditableCalEvent): boolean => {
+    if (calEvent.title !== edited.title) return true;
+    if (calEvent.role !== edited.role) return true;
+    if (calEvent.location !== edited.location) return true;
+    if (calEvent.start_date.getTime() !== edited.start_date.getTime()) return true;
+    if (calEvent.end_date.getTime() !== edited.end_date.getTime()) return true;
     return false;
   };
 
@@ -80,9 +85,9 @@ const DateEditorModal = (props: DateEditorModalProps) => {
               </Form.Label>
               <Form.Control
                 type="text"
-                name="title"
+                name="event_title"
                 placeholder="Was ist passiert?"
-                defaultValue={editedEvent.title}
+                defaultValue={calEvent.title}
                 maxLength={50}
                 minLength={3}
                 required
@@ -101,8 +106,8 @@ const DateEditorModal = (props: DateEditorModalProps) => {
               </Form.Label>
               <Form.Control
                 type="date"
-                name="start_date"
-                defaultValue={formatDateForInput(editedEvent.start_date)}
+                name="event_date"
+                defaultValue={formatDateForInput(calEvent.start_date)}
                 required
               />
               <Form.Control.Feedback type="invalid">
@@ -118,7 +123,7 @@ const DateEditorModal = (props: DateEditorModalProps) => {
               <Form.Control
                 type="time"
                 name="start_time"
-                defaultValue={formatTimeForInput(editedEvent.start_date)}
+                defaultValue={formatTimeForInput(calEvent.start_date)}
                 required
               />
               <Form.Control.Feedback type="invalid">Ungültige Eingabe.</Form.Control.Feedback>
@@ -132,7 +137,7 @@ const DateEditorModal = (props: DateEditorModalProps) => {
               <Form.Control
                 type="time"
                 name="end_time"
-                defaultValue={formatTimeForInput(editedEvent.end_date)}
+                defaultValue={formatTimeForInput(calEvent.end_date)}
                 required
               />
               <Form.Control.Feedback type="invalid">Ungültige Eingabe.</Form.Control.Feedback>
@@ -147,9 +152,9 @@ const DateEditorModal = (props: DateEditorModalProps) => {
               </Form.Label>
               <Form.Control
                 type="text"
-                name="location"
+                name="event_location"
                 placeholder="Wo war das?"
-                defaultValue={editedEvent.location ?? ""}
+                defaultValue={calEvent.location ?? ""}
                 maxLength={50}
               />
             </Form.Group>
@@ -162,23 +167,14 @@ const DateEditorModal = (props: DateEditorModalProps) => {
               <Form.Control
                 type="text"
                 placeholder="Was hast du da gemacht?"
-                name="role"
-                defaultValue={editedEvent.role ?? ""}
+                name="event_role"
+                defaultValue={calEvent.role ?? ""}
                 maxLength={50}
               />
             </Form.Group>
           </Row>
         </Modal.Body>
         <Modal.Footer>
-          <IconButton
-            icon={FaArrowRotateRight}
-            variant="danger"
-            onClick={onReset}
-            className="me-auto"
-            disabled={!hasChanges()}
-          >
-            Zurücksetzen
-          </IconButton>
           <IconButton icon={FaX} variant="secondary" onClick={props.onClose}>
             Abbrechen
           </IconButton>
@@ -191,4 +187,4 @@ const DateEditorModal = (props: DateEditorModalProps) => {
   );
 };
 
-export default DateEditorModal;
+export default EventEditor;
