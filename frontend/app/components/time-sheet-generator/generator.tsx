@@ -49,6 +49,9 @@ const TimeSheetGenerator = () => {
   const userCookie: CookieData = cookies[USER_COOKIE_NAME];
   useEffect(() => {
     if (userCookie) {
+      // Cookies are only readable client-side; setting state here (after hydration) avoids an
+      // SSR/client mismatch that computing this as lazy initial state would cause.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setUserData({
         firstName: userCookie.firstName,
         lastName: userCookie.lastName,

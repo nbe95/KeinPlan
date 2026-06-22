@@ -18,14 +18,22 @@ import { IconButton } from "../icon-button";
 interface EventEditorProps {
   show: boolean;
   event: EditableCalEvent;
+  isNew?: boolean;
   onSave: (e: EditableCalEvent) => void;
   onClose: () => void;
 }
 
 const EventEditor = (props: EventEditorProps) => {
   // Local working copy of the event being edited. Callers pass `key={event.uid}` so this
-  // component remounts (and calEvent re-initializes) whenever a different event is opened.
+  // component remounts (and all local state re-initializes) whenever a different event is opened.
   const [calEvent, setCalEvent] = useState<EditableCalEvent>(props.event);
+
+  const [title, setTitle] = useState(calEvent.title);
+  const [dateStr, setDateStr] = useState(formatDateForInput(calEvent.start_date));
+  const [startTimeStr, setStartTimeStr] = useState(formatTimeForInput(calEvent.start_date));
+  const [endTimeStr, setEndTimeStr] = useState(formatTimeForInput(calEvent.end_date));
+  const [location, setLocation] = useState(calEvent.location ?? "");
+  const [role, setRole] = useState(calEvent.role ?? "");
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -37,17 +45,25 @@ const EventEditor = (props: EventEditorProps) => {
       return;
     }
 
+    const start_date = new Date(`${dateStr}T${startTimeStr}`);
+    const end_date = new Date(`${dateStr}T${endTimeStr}`);
+    // The form only has a single date field for both start and end. If the end time is not
+    // after the start time, assume the event runs past midnight into the next day.
+    if (end_date <= start_date) {
+      end_date.setDate(end_date.getDate() + 1);
+    }
+
     const edited: EditableCalEvent = {
       ...calEvent,
-      title: form.event_title.value,
-      start_date: new Date(`${form.event_date.value}T${form.start_time.value}`),
-      end_date: new Date(`${form.event_date.value}T${form.end_time.value}`),
-      role: form.event_role.value ?? "",
-      location: form.event_location.value ?? "",
+      title,
+      start_date,
+      end_date,
+      role,
+      location,
       edited: true,
     };
 
-    if (hasChanges(edited)) {
+    if (props.isNew || hasChanges(edited)) {
       setCalEvent(edited);
       props.onSave(edited);
     }
@@ -56,8 +72,8 @@ const EventEditor = (props: EventEditorProps) => {
 
   const hasChanges = (edited: EditableCalEvent): boolean => {
     if (calEvent.title !== edited.title) return true;
-    if (calEvent.role !== edited.role) return true;
-    if (calEvent.location !== edited.location) return true;
+    if ((calEvent.role ?? "") !== (edited.role ?? "")) return true;
+    if ((calEvent.location ?? "") !== (edited.location ?? "")) return true;
     if (calEvent.start_date.getTime() !== edited.start_date.getTime()) return true;
     if (calEvent.end_date.getTime() !== edited.end_date.getTime()) return true;
     return false;
@@ -87,7 +103,8 @@ const EventEditor = (props: EventEditorProps) => {
                 type="text"
                 name="event_title"
                 placeholder="Was ist passiert?"
-                defaultValue={calEvent.title}
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
                 maxLength={50}
                 minLength={3}
                 required
@@ -107,7 +124,8 @@ const EventEditor = (props: EventEditorProps) => {
               <Form.Control
                 type="date"
                 name="event_date"
-                defaultValue={formatDateForInput(calEvent.start_date)}
+                value={dateStr}
+                onChange={(event) => setDateStr(event.target.value)}
                 required
               />
               <Form.Control.Feedback type="invalid">
@@ -123,7 +141,8 @@ const EventEditor = (props: EventEditorProps) => {
               <Form.Control
                 type="time"
                 name="start_time"
-                defaultValue={formatTimeForInput(calEvent.start_date)}
+                value={startTimeStr}
+                onChange={(event) => setStartTimeStr(event.target.value)}
                 required
               />
               <Form.Control.Feedback type="invalid">Ungültige Eingabe.</Form.Control.Feedback>
@@ -137,7 +156,8 @@ const EventEditor = (props: EventEditorProps) => {
               <Form.Control
                 type="time"
                 name="end_time"
-                defaultValue={formatTimeForInput(calEvent.end_date)}
+                value={endTimeStr}
+                onChange={(event) => setEndTimeStr(event.target.value)}
                 required
               />
               <Form.Control.Feedback type="invalid">Ungültige Eingabe.</Form.Control.Feedback>
@@ -154,7 +174,8 @@ const EventEditor = (props: EventEditorProps) => {
                 type="text"
                 name="event_location"
                 placeholder="Wo war das?"
-                defaultValue={calEvent.location ?? ""}
+                value={location}
+                onChange={(event) => setLocation(event.target.value)}
                 maxLength={50}
               />
             </Form.Group>
@@ -168,7 +189,8 @@ const EventEditor = (props: EventEditorProps) => {
                 type="text"
                 placeholder="Was hast du da gemacht?"
                 name="event_role"
-                defaultValue={calEvent.role ?? ""}
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
                 maxLength={50}
               />
             </Form.Group>

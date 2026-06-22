@@ -47,13 +47,15 @@ const ResultView = (props: ResultViewProps) => {
     [props.targetDate],
   );
 
+  const activeEvents = useMemo(() => props.eventList.filter((e) => !e.deleted), [props.eventList]);
+
   const {
     data: pdfBlob,
     isLoading,
     isError,
     error,
   } = useQuery({
-    queryKey: [TIME_SHEET_QUERY_KEY, props.targetDate, props.userData, props.eventList],
+    queryKey: [TIME_SHEET_QUERY_KEY, props.targetDate, props.userData, activeEvents],
     queryFn: async () => {
       const response = await axios.post(
         getEndpointUrl("pdf"),
@@ -62,7 +64,7 @@ const ResultView = (props: ResultViewProps) => {
           employee: `${props.userData.lastName}, ${props.userData.firstName}`,
           year: getIsoYear(props.targetDate),
           week: getIsoWeek(props.targetDate),
-          dates: props.eventList.map((date) => dictConvertDatesToIsoString(date)), // Payload manuell zusammenbauen, dann kann auch diese Fkt weg
+          dates: activeEvents.map((date) => dictConvertDatesToIsoString(date)), // Payload manuell zusammenbauen, dann kann auch diese Fkt weg
         },
         {
           headers: {

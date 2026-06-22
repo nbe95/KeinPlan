@@ -138,6 +138,7 @@ const CheckEvents = (props: CheckEventsProps) => {
         key={newEventData.uid}
         show={showNewEditor}
         event={newEventData}
+        isNew
         onSave={props.addEvent}
         onClose={onNewEventClose}
       />

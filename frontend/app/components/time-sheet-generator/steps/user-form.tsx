@@ -16,6 +16,11 @@ type UserFormProps = {
 
 const UserForm = (props: UserFormProps) => {
   const mainFormRef = useRef<HTMLFormElement>(null);
+
+  const [firstName, setFirstName] = useState(props.userData?.firstName ?? "");
+  const [lastName, setLastName] = useState(props.userData?.lastName ?? "");
+  const [employer, setEmployer] = useState(props.userData?.employer ?? "");
+
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -26,11 +31,7 @@ const UserForm = (props: UserFormProps) => {
       return;
     }
 
-    const userData: UserData = {
-      firstName: form.first_name.value,
-      lastName: form.last_name.value,
-      employer: form.employer.value,
-    };
+    const userData: UserData = { firstName, lastName, employer };
     props.setUserData(userData);
 
     // Set or update existing cookie
@@ -40,9 +41,14 @@ const UserForm = (props: UserFormProps) => {
     props.nextStep();
   };
 
-  // Directly focus next button if input data is already present
+  // userData loads asynchronously in the parent (cookie restore, see generator.tsx), so the
+  // fields must be synced once it becomes available; also focus next button in that case.
   useEffect(() => {
     if (props.userData) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFirstName(props.userData.firstName);
+      setLastName(props.userData.lastName);
+      setEmployer(props.userData.employer);
       document.getElementById("btn-next")?.focus({ preventScroll: true });
       scrollToElement("stepper", true);
     }
@@ -55,6 +61,7 @@ const UserForm = (props: UserFormProps) => {
 
   // Reflect an existing cookie upon first render (client-only, avoids SSR/client mismatch)
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setEnableCookie(!!cookies[USER_COOKIE_NAME]);
   }, []);
   const setResetCookie = (enable: boolean) => {
@@ -85,7 +92,8 @@ const UserForm = (props: UserFormProps) => {
                   type="text"
                   name="first_name"
                   placeholder="Vorname"
-                  defaultValue={props.userData?.firstName}
+                  value={firstName}
+                  onChange={(event) => setFirstName(event.target.value)}
                   maxLength={45}
                   required
                 />
@@ -94,7 +102,8 @@ const UserForm = (props: UserFormProps) => {
                   name="last_name"
                   placeholder="Nachname"
                   className="rounded-end"
-                  defaultValue={props.userData?.lastName}
+                  value={lastName}
+                  onChange={(event) => setLastName(event.target.value)}
                   maxLength={45}
                   required
                 />
@@ -112,7 +121,8 @@ const UserForm = (props: UserFormProps) => {
                 type="text"
                 name="employer"
                 placeholder="Dienstgeber"
-                defaultValue={props.userData?.employer}
+                value={employer}
+                onChange={(event) => setEmployer(event.target.value)}
                 maxLength={100}
                 minLength={5}
                 required
