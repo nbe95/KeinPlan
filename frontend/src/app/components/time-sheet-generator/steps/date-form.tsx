@@ -135,7 +135,6 @@ const DateForm = (props: DateFormProps) => {
     if (isError) {
       // Resets the trigger for the KaPlan query in reaction to react-query's (external) error
       // state, not a local prop mirror, so this is not the set-state-in-effect anti-pattern.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setKaPlanQuery(undefined);
       toast.dismiss(kaPlanToast.current);
       kaPlanToast.current = toast.error(

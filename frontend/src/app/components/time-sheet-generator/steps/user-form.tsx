@@ -45,7 +45,6 @@ const UserForm = (props: UserFormProps) => {
   // fields must be synced once it becomes available; also focus next button in that case.
   useEffect(() => {
     if (props.userData) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFirstName(props.userData.firstName);
       setLastName(props.userData.lastName);
       setEmployer(props.userData.employer);
@@ -61,7 +60,6 @@ const UserForm = (props: UserFormProps) => {
 
   // Reflect an existing cookie upon first render (client-only, avoids SSR/client mismatch)
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setEnableCookie(!!cookies[USER_COOKIE_NAME]);
   }, []);
   const setResetCookie = (enable: boolean) => {

@@ -8,7 +8,7 @@ import { CookieData, UserData } from "../../types/user-data";
 import { USER_COOKIE_NAME } from "../../utils/constants";
 import { addDaysToDate, getMonday } from "../../utils/dates";
 import { scrollToElement } from "../../utils/viewport";
-import Container from "../page/container";
+import Container from "../layout/container";
 import Stepper from "../stepper";
 import CheckEvents from "./steps/check-events";
 import DateForm from "./steps/date-form";
@@ -51,7 +51,6 @@ const TimeSheetGenerator = () => {
     if (userCookie) {
       // Cookies are only readable client-side; setting state here (after hydration) avoids an
       // SSR/client mismatch that computing this as lazy initial state would cause.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setUserData({
         firstName: userCookie.firstName,
         lastName: userCookie.lastName,

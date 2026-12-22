@@ -1,0 +1,29 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "group:all"
+  ],
+  "dependencyDashboard": false,
+  "assignees": ["nbe95"],
+  "labels": ["patch"],
+  "packageRules": [
+    {
+      // Auto-merge non-breaking changes
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      // Update Python Docker images manually
+      "matchDatasources": ["docker"],
+      "matchPackagePatterns": ["python"],
+      "enabled": false
+    },
+    {
+      // Update typescript/nextjs manually
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<=6"
+    }
+  ]
+}

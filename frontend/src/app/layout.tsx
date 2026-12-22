@@ -1,7 +1,8 @@
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { ReactNode } from "react";
 import { Slide, ToastContainer } from "react-toastify";
-import Footer from "./components/page/footer";
-import Header from "./components/page/header";
+import Footer from "./components/layout/footer";
+import Header from "./components/layout/header";
 import { ReactQueryClientProvider } from "./components/providers/query-client-provider";
 
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   ],
 };
 
-const RootLayout = ({ children }: { children: React.ReactNode }) => {
+const RootLayout = ({ children }: { children: ReactNode }) => {
   return (
     <ReactQueryClientProvider>
       <CookieProvider>

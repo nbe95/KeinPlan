@@ -5,8 +5,8 @@ import axios from "axios";
 import { useMemo } from "react";
 import { API_ENDPOINT_VERSION, BACKEND_VERSION_KEY, VERSION_FRONTEND } from "../../utils/constants";
 import { ClientError, isClientError, retryUnlessClientError } from "../../utils/network";
+import Container from "../layout/container";
 import MsgBox from "../msg-box";
-import Container from "./container";
 
 const VersionCheck = () => {
   const { data, isSuccess } = useQuery({

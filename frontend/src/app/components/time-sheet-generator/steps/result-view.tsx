@@ -64,7 +64,9 @@ const ResultView = (props: ResultViewProps) => {
           employee: `${props.userData.lastName}, ${props.userData.firstName}`,
           year: getIsoYear(props.targetDate),
           week: getIsoWeek(props.targetDate),
-          dates: activeEvents.map((date) => dictConvertDatesToIsoString(date)), // Payload manuell zusammenbauen, dann kann auch diese Fkt weg
+          dates: activeEvents.map((date) =>
+            dictConvertDatesToIsoString(date as unknown as Record<string, unknown>),
+          ), // Payload manuell zusammenbauen, dann kann auch diese Fkt weg
         },
         {
           headers: {
@@ -89,7 +91,6 @@ const ResultView = (props: ResultViewProps) => {
     const url = URL.createObjectURL(pdfBlob);
     // Mirrors the blob into an external Object URL; must run as an effect so the URL can be
     // revoked on cleanup, so this is not the set-state-in-effect anti-pattern.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setBlobUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [pdfBlob]);

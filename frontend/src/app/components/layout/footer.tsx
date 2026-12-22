@@ -12,8 +12,8 @@ import {
   VERSION_FRONTEND,
 } from "../../utils/constants";
 import { CondLink } from "../link";
+import VersionCheck from "../page/version-check";
 import Container from "./container";
-import VersionCheck from "./version-check";
 
 const Footer = () => {
   return (
