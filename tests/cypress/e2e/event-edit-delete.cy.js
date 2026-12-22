@@ -120,7 +120,26 @@ describe("event edit and delete", () => {
       cy.get('.modal input[name="end_time"]').clear().type("01:00");
       saveEditor();
 
-      cardByUid(FIRST_UID).should("contain", "23:00").and("contain", "01:00");
+      cardByUid(FIRST_UID)
+        .should("contain", "23:00")
+        .and("contain", "01:00")
+        .and("contain", "(+1)");
+
+      // The stored end must be on the next day: reopening the editor shows the saved end time
+      openEditorFor(FIRST_UID);
+      cy.get('.modal input[name="event_date"]').should("have.value", "2024-09-02");
+      cy.get('.modal input[name="start_time"]').should("have.value", "23:00");
+      cy.get('.modal input[name="end_time"]').should("have.value", "01:00");
+      cancelEditor();
+    });
+
+    it("should not show the next-day marker for an event ending on the same day", () => {
+      openEditorFor(FIRST_UID);
+      cy.get('.modal input[name="start_time"]').clear().type("09:00");
+      cy.get('.modal input[name="end_time"]').clear().type("11:00");
+      saveEditor();
+
+      cardByUid(FIRST_UID).should("contain", "09:00").and("not.contain", "(+1)");
     });
   });
 

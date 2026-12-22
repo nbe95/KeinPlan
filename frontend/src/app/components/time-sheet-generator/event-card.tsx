@@ -3,6 +3,7 @@ import { Badge, Button, Card, OverlayTrigger, Tooltip } from "react-bootstrap";
 import { FaClock, FaLocationDot, FaPen, FaTrash, FaUser } from "react-icons/fa6";
 import strftime from "strftime";
 import { EditableCalEvent } from "../../types/event";
+import { isSameDay } from "../../utils/dates";
 import EventEditor from "./event-editor";
 
 interface EventCardProps {
@@ -86,8 +87,7 @@ const EventCard = (props: EventCardProps) => {
                         {strftimeGer("%H:%M", props.event.start_date)} &ndash;{" "}
                         {strftimeGer("%H:%M", props.event.end_date)}
                       </span>
-                      {/* Icon for +24h */}
-                      {props.event.start_date >= props.event.end_date && (
+                      {!isSameDay(props.event.start_date, props.event.end_date) && (
                         <small className="text-muted">&nbsp;(+1)</small>
                       )}
                     </>
