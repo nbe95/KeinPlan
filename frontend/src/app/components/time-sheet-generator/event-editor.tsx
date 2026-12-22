@@ -25,15 +25,26 @@ interface EventEditorProps {
 
 const EventEditor = (props: EventEditorProps) => {
   // Local working copy of the event being edited. Callers pass `key={event.uid}` so this
-  // component remounts (and all local state re-initializes) whenever a different event is opened.
+  // component remounts when a different event is opened. The modal itself stays mounted
+  // between open/close, so the working copy is reset from props every time it is shown.
   const [calEvent, setCalEvent] = useState<EditableCalEvent>(props.event);
 
-  const [title, setTitle] = useState(calEvent.title);
-  const [dateStr, setDateStr] = useState(formatDateForInput(calEvent.start_date));
-  const [startTimeStr, setStartTimeStr] = useState(formatTimeForInput(calEvent.start_date));
-  const [endTimeStr, setEndTimeStr] = useState(formatTimeForInput(calEvent.end_date));
-  const [location, setLocation] = useState(calEvent.location ?? "");
-  const [role, setRole] = useState(calEvent.role ?? "");
+  const [title, setTitle] = useState(props.event.title);
+  const [dateStr, setDateStr] = useState(formatDateForInput(props.event.start_date));
+  const [startTimeStr, setStartTimeStr] = useState(formatTimeForInput(props.event.start_date));
+  const [endTimeStr, setEndTimeStr] = useState(formatTimeForInput(props.event.end_date));
+  const [location, setLocation] = useState(props.event.location ?? "");
+  const [role, setRole] = useState(props.event.role ?? "");
+
+  const resetForm = () => {
+    setCalEvent(props.event);
+    setTitle(props.event.title);
+    setDateStr(formatDateForInput(props.event.start_date));
+    setStartTimeStr(formatTimeForInput(props.event.start_date));
+    setEndTimeStr(formatTimeForInput(props.event.end_date));
+    setLocation(props.event.location ?? "");
+    setRole(props.event.role ?? "");
+  };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -83,6 +94,7 @@ const EventEditor = (props: EventEditorProps) => {
     <Modal
       show={props.show}
       onHide={props.onClose}
+      onEnter={resetForm}
       centered
       size="lg"
       fullscreen="sm-down"
@@ -105,12 +117,12 @@ const EventEditor = (props: EventEditorProps) => {
                 placeholder="Was ist passiert?"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                maxLength={50}
+                maxLength={100}
                 minLength={3}
                 required
               />
               <Form.Control.Feedback type="invalid">
-                Was wäre ein Termin ohne einen guten Titel?
+                Was wäre ein Termin ohne einen aussagekräftigen Titel?
               </Form.Control.Feedback>
             </Form.Group>
           </Row>

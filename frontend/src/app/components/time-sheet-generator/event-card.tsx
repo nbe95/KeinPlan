@@ -32,6 +32,7 @@ const EventCard = (props: EventCardProps) => {
           onMouseLeave={() => setIsHovered(false)}
           className="d-flex flex-row my-2 shadow-sm"
           data-uid={props.event.uid}
+          data-testid="event-card"
         >
           {props.event.start_date && (
             <div className="bg-light rounded-start border-end">
@@ -117,6 +118,7 @@ const EventCard = (props: EventCardProps) => {
                   size="sm"
                   onClick={() => setShowEditModal(true)}
                   className="text-secondary rounded-circle m-0"
+                  data-testid="event-edit"
                 >
                   <FaPen />
                 </Button>
@@ -125,6 +127,7 @@ const EventCard = (props: EventCardProps) => {
                   size="sm"
                   onClick={() => props.onDelete(props.event)}
                   className="text-secondary rounded-circle m-0"
+                  data-testid="event-delete"
                 >
                   <FaTrash />
                 </Button>

@@ -129,6 +129,7 @@ describe("check time sheet generation", () => {
 
     cy.get('input[name="kaplan_ics"]').type(icsEmptyUrl.toString());
     cy.get("#btn-next").click();
+    cy.get("#stepper ol li:nth-child(3)").should("have.class", "active");
 
     cy.get("#btn-next").click();
 

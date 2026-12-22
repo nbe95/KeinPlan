@@ -108,7 +108,7 @@ const UserForm = (props: UserFormProps) => {
                 <Form.Control.Feedback type="invalid">Das kriegst du hin!</Form.Control.Feedback>
               </InputGroup>
               <Form.Text>
-                Trage deinen Namen ein, der als Dienstnehmer auf der Stundenliste stehen wird.
+                Trage deinen Namen ein, der als Dienstnehmer auf der Stundenliste stehen soll.
               </Form.Text>
             </Form.Group>
           </Col>
@@ -130,7 +130,7 @@ const UserForm = (props: UserFormProps) => {
               </Form.Control.Feedback>
               <Form.Text>
                 Trage den Namen der Pfarrgemeinde ein, der als Dienstgeber auf der Stundenliste
-                auftauchen wird.
+                auftauchen soll.
               </Form.Text>
             </Form.Group>
           </Col>
