@@ -7,8 +7,8 @@ import EventEditor from "./event-editor";
 
 interface EventCardProps {
   event: EditableCalEvent;
-  onUpdate: (e: EditableCalEvent) => void;
-  onDelete: (e: EditableCalEvent) => void;
+  onUpdate: (_e: EditableCalEvent) => void;
+  onDelete: (_e: EditableCalEvent) => void;
 }
 
 const EventCard = (props: EventCardProps) => {

@@ -9,8 +9,8 @@ import { IconButtonNext } from "../../icon-button";
 
 type UserFormProps = {
   userData?: UserData;
-  setUserData: (data: UserData) => void;
-  setKaPlanIcs: (ics: string | undefined) => void;
+  setUserData: (_data: UserData) => void;
+  setKaPlanIcs: (_ics: string | undefined) => void;
   nextStep: () => void;
 };
 

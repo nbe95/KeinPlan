@@ -12,9 +12,9 @@ import EventEditor from "../event-editor";
 type CheckEventsProps = {
   targetDate: Date;
   eventList: EditableCalEvent[];
-  updateEvent: (e: EditableCalEvent) => void;
-  addEvent: (e: EditableCalEvent) => void;
-  deleteEvent: (e: EditableCalEvent) => void;
+  updateEvent: (_e: EditableCalEvent) => void;
+  addEvent: (_e: EditableCalEvent) => void;
+  deleteEvent: (_e: EditableCalEvent) => void;
   prevStep: () => void;
   nextStep: () => void;
 };

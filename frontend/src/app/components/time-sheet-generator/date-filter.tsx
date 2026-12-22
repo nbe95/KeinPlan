@@ -12,7 +12,7 @@ type FilterProps = {
   badge?: number;
   className?: string;
   activeFilter?: Date;
-  setActiveFilter: (date?: Date) => void;
+  setActiveFilter: (_date?: Date) => void;
 };
 
 const FilterItem = (props: FilterProps) => {
@@ -55,14 +55,14 @@ type WeekFilterProps = {
   baseDate: Date;
   dateList: Date[];
   activeFilter?: Date;
-  setActiveFilter: (date?: Date) => void;
+  setActiveFilter: (_date?: Date) => void;
 };
 
 export const WeekFilter = (props: WeekFilterProps) => {
   const keyPrefix: string = "week-filter";
   const strftimeGer = strftime.localizeByIdentifier("de_DE");
 
-  const forEachDay = (fn: (key: string, day: Date, occurrences: number) => any): any =>
+  const forEachDay = (fn: (_key: string, _day: Date, _occurrences: number) => any): any =>
     Array(7)
       .fill(0)
       .map((_, dayOffset) => {

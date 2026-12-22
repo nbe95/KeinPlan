@@ -36,12 +36,14 @@ const TimeSheetGenerator = () => {
     setEventList([...eventList, e]);
   };
 
+  /* eslint-disable no-unused-vars */
   enum Steps {
     USER_FORM,
     DATE_FORM,
     CHECK_DATES,
     RESULT_VIEW,
   }
+  /* eslint-enable no-unused-vars */
   const [step, setStep] = useState<Steps>(Steps.USER_FORM);
 
   // Take user data from cookie upon first render, if available

@@ -19,7 +19,7 @@ interface EventEditorProps {
   show: boolean;
   event: EditableCalEvent;
   isNew?: boolean;
-  onSave: (e: EditableCalEvent) => void;
+  onSave: (_e: EditableCalEvent) => void;
   onClose: () => void;
 }
 

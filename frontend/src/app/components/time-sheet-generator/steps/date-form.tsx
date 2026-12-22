@@ -31,10 +31,10 @@ interface KaPlanData {
 type DateFormProps = {
   userData: UserData;
   targetDate: Date;
-  setTargetDate: (date: Date) => void;
+  setTargetDate: (_date: Date) => void;
   kaPlanIcs?: string;
-  setKaPlanIcs: (ics: string) => void;
-  setEventList: (data: EditableCalEvent[]) => void;
+  setKaPlanIcs: (_ics: string) => void;
+  setEventList: (_data: EditableCalEvent[]) => void;
   prevStep: () => void;
   nextStep: () => void;
 };
