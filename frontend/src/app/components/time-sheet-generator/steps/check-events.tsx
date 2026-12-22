@@ -65,7 +65,7 @@ const CheckEvents = (props: CheckEventsProps) => {
 
   return (
     <>
-      <p className="lead">Fast fertig! Überprüfe kurz deine Termine.</p>
+      <p className="lead">Fast fertig: Überprüfe kurz das Ergebnis.</p>
       <p>
         Ändere bei Bedarf ein paar Details oder füge neue Termine hinzu. Wenn alles passt, klicke
         auf <q>Weiter</q>.

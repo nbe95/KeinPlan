@@ -79,7 +79,7 @@ const UserForm = (props: UserFormProps) => {
 
   return (
     <>
-      <p className="lead">First things first &ndash; zuerst die Basics.</p>
+      <p className="lead">4 Schritte reichen aus &ndash; zuerst die Basics.</p>
       <Form ref={mainFormRef} onSubmit={onSubmit} noValidate>
         <Row>
           <Col lg={6} md={12} className="mb-4">

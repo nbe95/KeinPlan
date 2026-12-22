@@ -7,14 +7,24 @@ Alle Komponenten sind als Docker-Images verfügbar und können so auf beliebigen
 werden. Nach jedem Pull Request in `main` werden diese via CI automatisch gebaut, veröffentlicht und
 deployt.
 
-## Frontend
+## Haftungsausschluss
+
+> KeinPlan ist ein rein privates Projekt und steht in keinerlei Verbindung zu KaPlan oder einer
+> bestimmten Pfarrgemeinde.
+
+Jegliche Nutzung erfolgt rein auf eigene Verantwortung des Anwenders und ohne jegliche Gewähr. Dies
+gilt insbesondere für den Inhalt und die formale Korrektheit erstellter Stunden­listen.
+
+## Features
+
+### Frontend
 
 Zur einfachen Bedienung des Tools im Browser gibt es ein interaktives *next.js* Web-Frontend,
 welches (intern) auf Port 3000 lauscht.
 
 Lokale Entwicklung mittels `npm run dev` etc. Siehe `package.json`.
 
-## Backend
+### Backend
 
 Die eigentlichen Kernfunktionalitäten von KeinPlan finden sich im Backend, welches u. a. die
 folgenden Endpunkte bereitstellt:

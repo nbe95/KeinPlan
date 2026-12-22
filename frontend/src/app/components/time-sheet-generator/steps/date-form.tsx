@@ -173,7 +173,7 @@ const DateForm = (props: DateFormProps) => {
 
   return (
     <>
-      <p className="lead">Als nächstes rufen wir deine Termine vom KaPlan-Server ab.</p>
+      <p className="lead">Next one: Wir holen deine Termine von KaPlan ab.</p>
       <Form onSubmit={onSubmit} noValidate>
         <Row>
           <Col className="mb-4">
