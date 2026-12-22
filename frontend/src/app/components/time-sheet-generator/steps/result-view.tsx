@@ -1,10 +1,11 @@
-import { faEnvelopeOpenText, faFilePdf } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Col, Row } from "react-bootstrap";
+import { FaEnvelopeOpenText, FaFilePdf } from "react-icons/fa6";
 import Obfuscate from "react-obfuscate";
+import { EditableCalEvent } from "../../../types/event";
+import { UserData } from "../../../types/user-data";
 import {
   ADMIN_MAIL,
   API_ENDPOINT_TIME_SHEET,
@@ -17,22 +18,20 @@ import {
   getIsoWeekAndYear,
   getIsoYear,
 } from "../../../utils/dates";
-import { catchQueryError, retryUnlessClientError } from "../../../utils/network";
 import DownloadButton from "../../download-button";
+import { IconButtonPrev } from "../../icon-button";
 import { CondMailLink } from "../../link";
 import LoadingSpinner from "../../loading";
 import MsgBox from "../../msg-box";
-import { PrevButton } from "../../process-button";
-import { DateEntry, UserData } from "../generator";
 
-type ResultProps = {
+type ResultViewProps = {
   userData: UserData;
   targetDate: Date;
-  dateList: DateEntry[];
+  eventList: EditableCalEvent[];
   prevStep: () => void;
 };
 
-const ResultStep = (props: ResultProps) => {
+const ResultView = (props: ResultViewProps) => {
   const getEndpointUrl = (format: string): string => {
     const type: string = "weekly";
     return new URL(`${API_ENDPOINT_TIME_SHEET}/${type}/${format}`, window.location.href).toString();
@@ -48,50 +47,55 @@ const ResultStep = (props: ResultProps) => {
     [props.targetDate],
   );
 
+  const activeEvents = useMemo(() => props.eventList.filter((e) => !e.deleted), [props.eventList]);
+
   const {
-    data: pdf,
+    data: pdfBlob,
     isLoading,
     isError,
     error,
   } = useQuery({
-    queryKey: [TIME_SHEET_QUERY_KEY, props.targetDate, props.userData, props.dateList],
+    queryKey: [TIME_SHEET_QUERY_KEY, props.targetDate, props.userData, activeEvents],
     queryFn: async () => {
-      return await axios
-        .post(
-          getEndpointUrl("pdf"),
-          {
-            employer: props.userData.employer,
-            employee: `${props.userData.lastName}, ${props.userData.firstName}`,
-            year: getIsoYear(props.targetDate),
-            week: getIsoWeek(props.targetDate),
-            dates: props.dateList.map((date) =>
-              dictConvertDatesToIsoString(date as unknown as Record<string, unknown>),
-            ),
+      const response = await axios.post(
+        getEndpointUrl("pdf"),
+        {
+          employer: props.userData.employer,
+          employee: `${props.userData.lastName}, ${props.userData.firstName}`,
+          year: getIsoYear(props.targetDate),
+          week: getIsoWeek(props.targetDate),
+          dates: activeEvents.map((date) =>
+            dictConvertDatesToIsoString(date as unknown as Record<string, unknown>),
+          ), // Payload manuell zusammenbauen, dann kann auch diese Fkt weg
+        },
+        {
+          headers: {
+            "Content-type": "application/json",
           },
-          {
-            headers: {
-              "Content-type": "application/json",
-            },
-            responseType: "blob",
-          },
-        )
-        .then((response) => {
-          // Store the result as blob object and return its URL
-          const url = URL.createObjectURL(new Blob([response.data]));
-          return {
-            fileName: getTimeSheetName("pdf"),
-            blobUrl: url,
-            size: response.data.size,
-          };
-        })
-        .catch((error) => catchQueryError(error));
+          responseType: "blob",
+        },
+      );
+      return response.data as Blob;
     },
-    retry: (count, error) => retryUnlessClientError(error, count, 5),
     staleTime: 1000 * 60 * 10, // 10 minutes until stale
     refetchOnWindowFocus: false,
   });
 
-  const mailHeaders = useMemo((): Record<string, string> => {
+  // Object URLs must be revoked once they're no longer needed, so this is kept out of
+  // queryFn/select and managed in its own effect instead.
+  const [blobUrl, setBlobUrl] = useState<string>();
+  useEffect(() => {
+    if (!pdfBlob) {
+      return;
+    }
+    const url = URL.createObjectURL(pdfBlob);
+    // Mirrors the blob into an external Object URL; must run as an effect so the URL can be
+    // revoked on cleanup, so this is not the set-state-in-effect anti-pattern.
+    setBlobUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [pdfBlob]);
+
+  const mailHeaders: Record<string, string> = useMemo(() => {
     const firstLastName: string = `${props.userData.firstName} ${props.userData.lastName}`;
     const lastFirstName: string = `${props.userData.lastName}, ${props.userData.firstName}`;
     const week: string = getIsoWeekAndYear(props.targetDate);
@@ -121,7 +125,7 @@ const ResultStep = (props: ResultProps) => {
           <Row className="align-items-center mb-5">
             <Col sm={12} md={6}>
               <div className="text-center m-4 p-4 bg-light rounded">
-                {isLoading || !pdf ? (
+                {isLoading || !pdfBlob || !blobUrl ? (
                   <div className="my-4">
                     <LoadingSpinner message="Working hard…" />
                   </div>
@@ -130,11 +134,11 @@ const ResultStep = (props: ResultProps) => {
                     <h5>Hier ist deine Stundenliste:</h5>
                     <DownloadButton
                       id="download-pdf"
-                      fileName={pdf.fileName}
-                      url={pdf.blobUrl}
+                      fileName={getTimeSheetName("pdf")}
+                      url={blobUrl}
                       text={`KW ${getIsoWeekAndYear(props.targetDate)}`}
-                      size={pdf.size}
-                      faIcon={faFilePdf}
+                      size={pdfBlob.size}
+                      faIcon={FaFilePdf}
                       isPrimary={true}
                     />
                   </>
@@ -156,11 +160,11 @@ const ResultStep = (props: ResultProps) => {
                   obfuscateChildren={false}
                   // Obfuscate allows passing arbitrary props, but does not define them in its
                   // interface, which causes a type error on compiling
-                  // @ts-expect-error Obfuscate allows passing arbitrary props not defined in interface
+                  // @ts-expect-error
                   id="open-mail-template"
                   className="btn btn-primary"
                 >
-                  <FontAwesomeIcon icon={faEnvelopeOpenText} className="me-2" />
+                  <FaEnvelopeOpenText className="me-2" />
                   Mail-Vorlage öffnen
                 </Obfuscate>
               )}
@@ -170,11 +174,11 @@ const ResultStep = (props: ResultProps) => {
       )}
       <Row>
         <Col className="d-flex justify-content-start order-1">
-          <PrevButton id="btn-prev" callback={props.prevStep} />
+          <IconButtonPrev id="btn-prev" onClick={props.prevStep} />
         </Col>
       </Row>
     </>
   );
 };
 
-export default ResultStep;
+export default ResultView;

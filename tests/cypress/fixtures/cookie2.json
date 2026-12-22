@@ -2,5 +2,5 @@
   "firstName": "der Vorname",
   "lastName": "der Nachname",
   "employer": "der Dienstgeber",
-  "kaPlanIcs": "foo"
+  "kaPlanIcs": "http://foo.bar:6942/baz.ics"
 }

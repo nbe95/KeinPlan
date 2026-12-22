@@ -1,2 +1,0 @@
-- Fix e2e tests :(
-- Adapt KeinPlan wording (etwas entschärfen)

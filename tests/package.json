@@ -6,7 +6,7 @@
     "format": "npx prettier . --write"
   },
   "devDependencies": {
-    "cypress": "^15.20.1",
+    "cypress": "^16.6.0",
     "pdf-parse": "^1.1.1",
     "prettier": "^3.3.3",
     "prettier-plugin-organize-imports": "^4.0.0",

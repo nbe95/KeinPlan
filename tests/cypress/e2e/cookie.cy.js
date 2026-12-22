@@ -43,6 +43,8 @@ describe("test cookie handling", () => {
   it("should remove cookie", () => {
     cy.fixture("cookie2.json").then((cookie) => {
       cy.setCookie("user-data", JSON.stringify(cookie), { hostOnly: true });
+      // The app reads the cookie only on mount, so reload after setting it (beforeEach already visited "/")
+      cy.visit("/");
     });
 
     cy.getCookie("user-data").should("exist");

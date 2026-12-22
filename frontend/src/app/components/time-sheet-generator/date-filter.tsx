@@ -1,10 +1,10 @@
-import { ComponentType, createElement, Fragment, ReactNode } from "react";
+import { ComponentType, createElement } from "react";
 import { Badge, Dropdown, Nav } from "react-bootstrap";
 import strftime from "strftime";
 import { addDaysToDate, isSameDay } from "../../utils/dates";
 
 type FilterProps = {
-  as: ComponentType<Record<string, unknown>>;
+  as: ComponentType<any>;
   eventKey: string;
   title: string;
   disabled: boolean;
@@ -17,14 +17,14 @@ type FilterProps = {
 
 const FilterItem = (props: FilterProps) => {
   const isActive =
-    props.activeFilter === props.filterValue ||
+    props.activeFilter == props.filterValue ||
     (props.activeFilter !== undefined &&
       props.filterValue !== undefined &&
       isSameDay(props.activeFilter, props.filterValue));
   const isDisabled = props.badge === undefined;
 
   let className = props.className;
-  if (props.as === Nav.Link) {
+  if (props.as == Nav.Link) {
     className += ` ${isActive ? "text-primary" : isDisabled ? "text-muted" : "text-dark"}`;
   }
 
@@ -38,20 +38,16 @@ const FilterItem = (props: FilterProps) => {
       className: className,
       style: { whiteSpace: "nowrap" },
     },
-    [
-      <Fragment key="content">
-        {props.title}
-        {!isDisabled && (
-          <Badge
-            bg={isActive && props.as === Nav.Link ? "primary" : "secondary"}
-            pill
-            className="ms-2 small"
-          >
-            {props.badge}
-          </Badge>
-        )}
-      </Fragment>,
-    ],
+    props.title,
+    !isDisabled && (
+      <Badge
+        bg={isActive && props.as == Nav.Link ? "primary" : "secondary"}
+        pill
+        className="ms-2 small"
+      >
+        {props.badge}
+      </Badge>
+    ),
   );
 };
 
@@ -63,29 +59,25 @@ type WeekFilterProps = {
 };
 
 export const WeekFilter = (props: WeekFilterProps) => {
-  const keyPrefix: string = "week-filter-";
+  const keyPrefix: string = "week-filter";
   const strftimeGer = strftime.localizeByIdentifier("de_DE");
 
-  const forEachDay = (
-    fn: (_key: string, _day: Date, _occurrences: number) => ReactNode,
-  ): ReactNode[] =>
+  const forEachDay = (fn: (_key: string, _day: Date, _occurrences: number) => any): any =>
     Array(7)
       .fill(0)
       .map((_, dayOffset) => {
         const key: string = `${keyPrefix}-${dayOffset}`;
         const day: Date = addDaysToDate(props.baseDate, dayOffset);
-        const occurrences: number = props.dateList.filter((_dateItem) =>
-          isSameDay(_dateItem, day),
-        ).length;
+        const occurrences: number = props.dateList.filter((date) => isSameDay(date, day)).length;
         return fn(key, day, occurrences);
       });
 
   return (
-    <Nav variant="tabs" defaultActiveKey={keyPrefix + "all"} className="flex-nowrap">
-      <Nav.Item>
+    <Nav variant="tabs" defaultActiveKey={`${keyPrefix}all-tabs`} className="flex-nowrap">
+      <Nav.Item key="all-tabs">
         <FilterItem
           as={Nav.Link}
-          eventKey={keyPrefix + "all"}
+          eventKey={`${keyPrefix}-all-tabs`}
           title="Alle"
           disabled={false}
           badge={props.dateList.length}
@@ -95,7 +87,7 @@ export const WeekFilter = (props: WeekFilterProps) => {
       </Nav.Item>
 
       {forEachDay((key, day, occurrences) => (
-        <Nav.Item key={key}>
+        <Nav.Item key={`${key}-tabs`}>
           <FilterItem
             as={Nav.Link}
             eventKey={key}
@@ -134,7 +126,7 @@ export const WeekFilter = (props: WeekFilterProps) => {
           {forEachDay((key, day, occurrences) => (
             <FilterItem
               as={Dropdown.Item}
-              key={key}
+              key={`${key}-dropdown`}
               eventKey={key}
               title={strftimeGer("%A", day)}
               disabled={occurrences == 0}

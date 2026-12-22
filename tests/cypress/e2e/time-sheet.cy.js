@@ -129,6 +129,7 @@ describe("check time sheet generation", () => {
 
     cy.get('input[name="kaplan_ics"]').type(icsEmptyUrl.toString());
     cy.get("#btn-next").click();
+    cy.get("#stepper ol li:nth-child(3)").should("have.class", "active");
 
     cy.get("#btn-next").click();
 
@@ -215,7 +216,7 @@ describe("check time sheet API", () => {
       failOnStatusCode: false,
     }).then((response) => {
       expect(response.status).to.eq(400);
-      expect(response.body).to.include("Invalid time entry");
+      expect(response.body).to.include("outside the calendar week's range");
     });
   });
 

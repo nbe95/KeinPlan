@@ -76,7 +76,7 @@ class TimeSheetEndpoint(Resource):
         try:
             start: datetime = datetime.fromisoformat(item["start_date"] or "")
             end: datetime = datetime.fromisoformat(item["end_date"] or "")
-            entry: TimeEntry = TimeEntry(
+            return TimeEntry(
                 item.get("uid", ""),
                 item.get("title", ""),
                 item.get("role", ""),
@@ -85,8 +85,5 @@ class TimeSheetEndpoint(Resource):
                 start.time(),
                 end.time(),
             )
-            if not entry.is_valid:
-                raise ValueError(f"Invalid time entry: {entry}")
-            return entry
         except (KeyError, ValueError) as e:
             raise ValueError(f"Invalid time entry: {item}") from e

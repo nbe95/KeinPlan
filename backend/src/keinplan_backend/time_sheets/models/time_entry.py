@@ -17,14 +17,16 @@ class TimeEntry:
     end_time: time
 
     def get_hours(self, precision_h: float = 0.25) -> float:
-        """Get the rounded duration in hours."""
-        duration: timedelta = datetime.combine(date.min, self.end_time) - datetime.combine(
+        """Get the rounded duration in hours.
+
+        An end time that is not later than the start time (including an exact match, e.g.
+        13:00 to 13:00) is interpreted as crossing midnight into the next day.
+        """
+        end_date: date = (
+            date.min + timedelta(days=1) if self.end_time <= self.start_time else date.min
+        )
+        duration: timedelta = datetime.combine(end_date, self.end_time) - datetime.combine(
             date.min, self.start_time
         )
         hours: float = duration.total_seconds() / 60 / 60
         return round(hours / precision_h) * precision_h
-
-    @property
-    def is_valid(self) -> bool:
-        """Check plausibility of involved timestamps."""
-        return self.start_time <= self.end_time

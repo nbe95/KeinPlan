@@ -25,11 +25,14 @@
     "react-bootstrap": "^2.10.3",
     "react-cookie": "^7.1.4",
     "react-dom": "^19.2.8",
+    "react-icons": "^5.7.0",
     "react-obfuscate": "^3.7.0",
     "react-router": "^8.3.0",
     "react-toastify": "^10.0.5",
     "sass": "^1.77.6",
-    "strftime": "^0.10.2"
+    "strftime": "^0.10.2",
+    "ts-pattern": "^5.9.2",
+    "uuid": "^13.0.2"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.6",

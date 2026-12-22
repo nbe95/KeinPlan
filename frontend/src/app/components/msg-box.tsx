@@ -1,12 +1,7 @@
-import {
-  IconDefinition,
-  faCircleExclamation,
-  faCircleInfo,
-  faTriangleExclamation,
-} from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { PropsWithChildren } from "react";
 import { Alert, Stack } from "react-bootstrap";
+import { FaCircleExclamation, FaCircleInfo, FaTriangleExclamation } from "react-icons/fa6";
+import { match } from "ts-pattern";
 
 type MsgBoxType = "error" | "warning" | "info";
 
@@ -16,16 +11,22 @@ type MsgBoxProps = {
 };
 
 const MsgBox = (props: PropsWithChildren<MsgBoxProps>) => {
-  const styling: Record<MsgBoxType, { bsVariant: string; faIcon: IconDefinition }> = {
-    error: { bsVariant: "danger", faIcon: faTriangleExclamation },
-    warning: { bsVariant: "warning", faIcon: faCircleExclamation },
-    info: { bsVariant: "info", faIcon: faCircleInfo },
-  };
+  const bsVariant: string = match(props.type)
+    .with("error", () => "danger")
+    .with("warning", () => "warning")
+    .with("info", () => "info")
+    .exhaustive();
+
+  const icon = match(props.type)
+    .with("error", () => <FaTriangleExclamation size="2.5em" />)
+    .with("warning", () => <FaCircleExclamation size="2.5em" />)
+    .with("info", () => <FaCircleInfo size="2.5em" />)
+    .exhaustive();
 
   return (
-    <Alert variant={styling[props.type].bsVariant} className="my-2">
+    <Alert variant={bsVariant} className="my-2">
       <Stack direction="horizontal" gap={3}>
-        <FontAwesomeIcon icon={styling[props.type].faIcon} size="2x" />
+        {icon}
         <div>
           {props.children}
           {props.trace && (
