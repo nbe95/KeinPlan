@@ -10,6 +10,7 @@ import {
   KAPLAN_LINK,
   KAPLAN_WEB_LINK_TARGET,
   VERSION_FRONTEND,
+  VERSION_SHA_FRONTEND,
 } from "../../utils/constants";
 import { CondLink } from "../link";
 import VersionCheck from "../page/version-check";
@@ -61,8 +62,13 @@ const Footer = () => {
                 className="text-muted text-decoration-none me-2"
                 title="KeinPlan auf GitHub"
               >
-                <FaGithub size="1.5em" className="me-1" /> KeinPlan{" "}
-                {VERSION_FRONTEND ? `v${VERSION_FRONTEND}` : <small>(unbekannte Version)</small>}
+                <span
+                  id="version"
+                  title={VERSION_SHA_FRONTEND ? `Commit ${VERSION_SHA_FRONTEND}` : ""}
+                >
+                  <FaGithub size="1.5em" className="me-1" /> KeinPlan{" "}
+                  {VERSION_FRONTEND ? `v${VERSION_FRONTEND}` : <small>(unbekannte Version)</small>}
+                </span>
               </CondLink>
             </Col>
           </Row>
