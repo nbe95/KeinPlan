@@ -120,7 +120,7 @@ const CheckEvents = (props: CheckEventsProps) => {
             onClick={onNewEvent}
             className="mx-auto"
           >
-            Neuer Termin
+            Termin hinzufügen
           </IconButton>
         </Col>
       </Row>
