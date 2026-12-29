@@ -1,4 +1,5 @@
 import Container from "../layout/container";
+import { VideoDemo } from "./video-demo";
 
 const Hero = () => (
   <Container>
@@ -12,6 +13,7 @@ const Hero = () => (
       Ein Tool für alle, die <q>kein Plan</q> haben, wie sie schnell und unkompliziert an eine
       Stundenliste kommen.
     </p>
+    <VideoDemo />
   </Container>
 );
 
